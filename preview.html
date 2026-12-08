@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gpt-desktop · 视觉规范预览</title>
+<link rel="stylesheet" href="tokens/tokens.css">
+<style>
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+  html { background: var(--color-bg); }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    -webkit-font-smoothing: antialiased;
+    transition: background var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
+  }
+  ::selection { background: var(--color-selection); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: var(--space-40) var(--space-24) var(--space-64); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); margin-bottom: var(--space-40); }
+  .brand { font-size: var(--text-lead); font-weight: var(--weight-medium); letter-spacing: -0.01em; }
+  .brand small { display: block; font-size: var(--text-label); font-weight: var(--weight-regular); color: var(--color-text-tertiary); margin-top: var(--space-2); }
+
+  .seg { display: inline-flex; padding: var(--space-2); gap: var(--space-2); background: var(--color-bg-subtle); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-pill); }
+  .seg button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: var(--text-label); color: var(--color-text-secondary);
+    padding: var(--space-6) var(--space-12); border-radius: var(--radius-pill);
+    transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+  .seg button:hover { color: var(--color-text-primary); }
+  .seg button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text-primary); box-shadow: var(--shadow-sm); }
+
+  section { margin-bottom: var(--space-48); }
+  h2 { font-size: var(--text-h3); line-height: var(--leading-tight); font-weight: var(--weight-medium); margin: 0 0 var(--space-4); letter-spacing: -0.01em; }
+  .hint { font-size: var(--text-label); color: var(--color-text-tertiary); margin: 0 0 var(--space-20); }
+
+  .group { margin-bottom: var(--space-20); }
+  .group-title { font-size: var(--text-label); color: var(--color-text-tertiary); margin-bottom: var(--space-8); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: var(--space-12); }
+  .sw { border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface); }
+  .sw i { display: block; height: 44px; }
+  .sw b { display: block; font-size: var(--text-label); font-weight: var(--weight-medium); padding: var(--space-8) var(--space-8) 0; }
+  .sw span { display: block; font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-text-tertiary); padding: 0 var(--space-8) var(--space-8); }
+
+  .type-row { display: grid; grid-template-columns: 132px 1fr; gap: var(--space-16); align-items: baseline; padding: var(--space-12) 0; border-top: 1px solid var(--color-border-subtle); }
+  .type-row:last-child { border-bottom: 1px solid var(--color-border-subtle); }
+  .spec { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-text-tertiary); line-height: var(--leading-normal); }
+  .t-h1 { font-size: var(--text-h1); line-height: var(--leading-tight); font-weight: var(--weight-medium); letter-spacing: -0.02em; }
+  .t-h2 { font-size: var(--text-h2); line-height: var(--leading-tight); font-weight: var(--weight-medium); letter-spacing: -0.015em; }
+  .t-h3 { font-size: var(--text-h3); line-height: var(--leading-snug); font-weight: var(--weight-medium); }
+  .t-lead { font-size: var(--text-lead); line-height: var(--leading-normal); }
+  .t-body { font-size: var(--text-body); line-height: var(--leading-prose); max-width: var(--measure-prose); }
+  .t-base { font-size: var(--text-base); line-height: var(--leading-normal); }
+  .t-ui { font-size: var(--text-ui); line-height: var(--leading-snug); }
+  .t-label { font-size: var(--text-label); line-height: var(--leading-snug); color: var(--color-text-secondary); }
+  .t-caption { font-size: var(--text-caption); line-height: var(--leading-snug); color: var(--color-text-tertiary); }
+
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
+  .btn {
+    appearance: none; font-family: inherit; font-size: var(--text-ui); font-weight: var(--weight-medium);
+    padding: var(--space-8) var(--space-16); border-radius: var(--radius-sm); cursor: pointer;
+    border: 1px solid transparent; transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+  .btn-primary { background: var(--color-accent); color: var(--color-text-inverse); }
+  .btn-primary:hover { background: var(--color-accent-hover); }
+  .btn-secondary { background: var(--color-surface); border-color: var(--color-border); color: var(--color-text-primary); }
+  .btn-secondary:hover { background: var(--color-bg-subtle); }
+  .btn-ghost { background: transparent; color: var(--color-text-secondary); }
+  .btn-ghost:hover { background: var(--color-bg-subtle); color: var(--color-text-primary); }
+  .btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .input {
+    width: 100%; font-family: inherit; font-size: var(--text-body); color: var(--color-text-primary);
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    padding: var(--space-12) var(--space-16); outline: none; resize: none;
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .input::placeholder { color: var(--color-text-disabled); }
+  .input:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
+
+  .msg { border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--space-16) var(--space-20); background: var(--color-surface); margin-bottom: var(--space-12); }
+  .msg.user { background: var(--color-bg-subtle); }
+  .msg-head { font-size: var(--text-label); color: var(--color-text-tertiary); margin-bottom: var(--space-8); }
+  .msg p { font-size: var(--text-body); line-height: var(--leading-prose); margin: 0 0 var(--space-12); max-width: var(--measure-prose); }
+  .msg p:last-child { margin-bottom: 0; }
+  code.inline { font-family: var(--font-mono); font-size: 0.92em; background: var(--color-bg-subtle); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-xs); padding: 1px var(--space-4); }
+  pre { margin: 0; background: var(--color-surface-sunken); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); padding: var(--space-12) var(--space-16); overflow-x: auto; }
+  pre code { font-family: var(--font-mono); font-size: var(--text-ui); line-height: var(--leading-code); color: var(--color-text-primary); }
+  .k { color: var(--color-accent-text); }
+  .c { color: var(--color-text-tertiary); }
+
+  .chip { display: inline-flex; align-items: center; gap: var(--space-6); font-size: var(--text-label); padding: var(--space-4) var(--space-8); border-radius: var(--radius-xs); background: var(--color-accent-subtle); color: var(--color-accent-text); border: 1px solid transparent; }
+  .chip.warn { background: var(--color-warning-subtle); color: var(--color-warning); }
+  .chip.danger { background: var(--color-danger-subtle); color: var(--color-danger); }
+  .dot { width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; }
+
+  footer { border-top: 1px solid var(--color-border-subtle); padding-top: var(--space-16); font-size: var(--text-label); color: var(--color-text-tertiary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">gpt-desktop<small>视觉规范预览 · tokens v0.1.0</small></div>
+    <div class="seg" role="group" aria-label="主题">
+      <button data-set="light" aria-pressed="true">亮色</button>
+      <button data-set="dark" aria-pressed="false">暗色</button>
+      <button data-set="system" aria-pressed="false">跟随系统</button>
+    </div>
+  </div>
+
+  <section>
+    <h2>色彩</h2>
+    <p class="hint">强调色只有一个，它只负责焦点、选中、主操作。其余面积交给中性色。</p>
+    <div id="colors"></div>
+  </section>
+
+  <section>
+    <h2>排版</h2>
+    <p class="hint">正文 15px/1.7 是给「读」的，界面 13px/1.4 是给「扫」的。两者不许混用。</p>
+    <div class="type-row"><div class="spec">h1 · 32 / 1.25<br>weight 500</div><div class="t-h1">安静的仪表盘</div></div>
+    <div class="type-row"><div class="spec">h2 · 24 / 1.25</div><div class="t-h2">对话与工具调用</div></div>
+    <div class="type-row"><div class="spec">h3 · 20 / 1.4</div><div class="t-h3">会话历史</div></div>
+    <div class="type-row"><div class="spec">lead · 16 / 1.55</div><div class="t-lead">今天想先处理哪件事？</div></div>
+    <div class="type-row"><div class="spec">body · 15 / 1.7<br>max 68ch</div><div class="t-body">这个宽度是刻意的。正文一旦撑满窗口，眼睛在换行时就会丢行，读三屏之后疲劳感会直接变成「这产品不好用」。所以窗口再宽，正文也停在 68 个字符。</div></div>
+    <div class="type-row"><div class="spec">base · 14 / 1.55</div><div class="t-base">对话框里的辅助说明文字</div></div>
+    <div class="type-row"><div class="spec">ui · 13 / 1.4</div><div class="t-ui">侧栏会话标题 · 设置项标签 · 按钮</div></div>
+    <div class="type-row"><div class="spec">label · 12 / 1.4</div><div class="t-label">元信息、时间戳、分组标题</div></div>
+    <div class="type-row"><div class="spec">caption · 11 / 1.4</div><div class="t-caption">模型名称 · token 计数</div></div>
+  </section>
+
+  <section>
+    <h2>组件</h2>
+    <p class="hint">只有两档字重（400 / 500），只有三档阴影，且阴影不进卡片。</p>
+
+    <div class="row" style="margin-bottom: var(--space-20);">
+      <button class="btn btn-primary">发送</button>
+      <button class="btn btn-secondary">新建会话</button>
+      <button class="btn btn-ghost">清空</button>
+      <span class="chip"><span class="dot"></span>已连接</span>
+      <span class="chip warn">限流中</span>
+      <span class="chip danger">连接失败</span>
+    </div>
+
+    <div style="margin-bottom: var(--space-20);">
+      <textarea class="input" rows="2" placeholder="问点什么，或把文件拖进来"></textarea>
+    </div>
+
+    <div class="msg user">
+      <div class="msg-head">你</div>
+      <p>帮我把这个仓库的构建脚本改成增量构建。</p>
+    </div>
+
+    <div class="msg">
+      <div class="msg-head">助手</div>
+      <p>可以。先把当前构建入口的依赖图抽出来，然后加一层基于文件 mtime 的缓存判断。</p>
+      <pre><code><span class="c">// 只重建变更文件的下游</span>
+<span class="k">const</span> dirty = files.filter(f =&gt; f.mtime &gt; lastBuild);
+<span class="k">if</span> (dirty.length === 0) <span class="k">return</span>;</code></pre>
+      <p>注意 <code class="inline">mtime</code> 在跨设备同步时会失真，生产环境建议换成内容哈希。</p>
+    </div>
+  </section>
+
+  <footer>这份预览页本身就是检验：样式能在这里跑通，才允许进组件库。改 token → 刷新此页 → 亮暗各看一遍。</footer>
+</div>
+
+<script>
+const groups = [
+  { title: '背景与表面', keys: ['bg', 'bg-subtle', 'surface', 'surface-raised', 'surface-sunken'] },
+  { title: '边框', keys: ['border-subtle', 'border', 'border-strong'] },
+  { title: '文字', keys: ['text-primary', 'text-secondary', 'text-tertiary', 'text-disabled'] },
+  { title: '强调', keys: ['accent', 'accent-hover', 'accent-text', 'accent-subtle'] },
+  { title: '状态', keys: ['success', 'warning', 'danger'] }
+];
+
+function paint() {
+  const root = document.getElementById('colors');
+  root.innerHTML = groups.map(g => `
+    <div class="group">
+      <div class="group-title">${g.title}</div>
+      <div class="swatches">
+        ${g.keys.map(k => {
+          const v = getComputedStyle(document.documentElement).getPropertyValue('--color-' + k).trim();
+          return `<div class="sw"><i style="background:var(--color-${k})"></i><b>${k}</b><span>${v}</span></div>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+const seg = document.querySelectorAll('.seg button');
+function apply(mode) {
+  if (mode === 'system') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', mode);
+  seg.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === mode)));
+  localStorage.setItem('theme', mode);
+  requestAnimationFrame(paint);
+}
+seg.forEach(b => b.addEventListener('click', () => apply(b.dataset.set)));
+
+apply(localStorage.getItem('theme') || 'light');
+window.addEventListener('resize', paint);
+</script>
+</body>
+</html>
